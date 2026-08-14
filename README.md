@@ -1,237 +1,293 @@
 # n8n AI Agents
 
-A curated catalog of production-ready n8n workflow templates for AI agents. Every template follows the same architectural principles, security framework, and output conventions — so learning one teaches you the rest.
+Thirteen production-ready [n8n](https://n8n.io) templates. Every one ships the workflow JSON, a canvas render, an architecture write-up, and a security doc. They share the same conventions, so learning one teaches you the rest.
 
-![n8n](https://img.shields.io/badge/n8n-templates-EA4B71?logo=n8n) ![LangChain](https://img.shields.io/badge/LangChain-Tools_Agent-121212) ![Claude](https://img.shields.io/badge/Claude-Sonnet_4.6-D97757) ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![n8n](https://img.shields.io/badge/n8n-13_templates-EA4B71?logo=n8n) ![LangChain](https://img.shields.io/badge/LangChain-Tools_Agent-121212) ![Claude](https://img.shields.io/badge/Claude-Sonnet_4.6-D97757) ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
----
-
-## Templates
-
-### 🟢 Supabase / Postgres Data Analyst
-
-> Natural-language analytics chatbot over any Supabase or Postgres database. The agent introspects your schema, writes SQL, runs it safely, and returns answers with charts.
-
-**Stack:** n8n · LangChain Tools Agent · Claude Sonnet 4.6 (OpenRouter) · Postgres Chat Memory · QuickChart
-
-**Tools:** `list_schema` · `get_table_definition` · `run_sql` · `create_chart` · `search_schema_docs` · `think` · `export_to_sheets`
-
-**[→ Open repo](https://github.com/MinaSaad1/n8n-supabase-data-analyst-agent)** · [Architecture](https://github.com/MinaSaad1/n8n-supabase-data-analyst-agent/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-supabase-data-analyst-agent/blob/main/docs/SECURITY.md) · [Demo script](https://github.com/MinaSaad1/n8n-supabase-data-analyst-agent/blob/main/docs/DEMO_SCRIPT.md)
-
-![Supabase canvas](assets/supabase-data-analyst.png)
+Import the JSON, connect your credentials, run it. Nothing here is a slide-deck demo. Each template is wired end to end, documented on the canvas itself, and every stack line below was read back off the workflow that actually ships.
 
 ---
 
-### 🟡 Power BI Data Analyst
+## The library
 
-> Same idea, but over a Power BI semantic model. Agent writes DAX, hits the REST `executeQueries` API, and respects your existing measures instead of re-deriving them.
+| # | Template | What it does | Trigger |
+|---|---|---|---|
+| 1 | [Supabase / Postgres Data Analyst](https://github.com/MinaSaad1/n8n-data-analyst-agent) | Chat with your database. Introspects schema, writes SQL, charts the answer | Chat |
+| 2 | [Power BI Data Analyst](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent) | Same idea over a semantic model. Writes DAX, respects your measures | Chat |
+| 3 | [Firecrawl Lead Hunter](https://github.com/MinaSaad1/n8n-firecrawl-web-crawler-agent) | Finds local businesses with great reviews and bad websites, scores and pitches them | Schedule |
+| 4 | [Weekly KPI Briefing](https://github.com/MinaSaad1/n8n-weekly-kpi-briefing) | Monday numbers pulled, formatted, and delivered three ways | Schedule |
+| 5 | [Lead Enrichment](https://github.com/MinaSaad1/n8n-lead-enrichment) | Form submission to scored, tagged CRM row in under a minute | Webhook |
+| 6 | [Email Triage Agent](https://github.com/MinaSaad1/n8n-email-triage) | Classifies every unread mail and leaves a draft reply waiting | Gmail poll |
+| 7 | [Content Repurposing](https://github.com/MinaSaad1/n8n-content-repurposing) | One URL becomes a LinkedIn post, newsletter section, and tweet thread | Webhook |
+| 8 | [Meeting Notes to Tasks](https://github.com/MinaSaad1/n8n-meeting-notes-to-tasks) | Transcript to Notion tasks with owners, plus a decisions log | Webhook |
+| 9 | [Review Monitoring](https://github.com/MinaSaad1/n8n-review-monitoring) | Polls review sources, flags negatives to Slack within the hour | Schedule |
+| 10 | [Invoice PDF to Sheets](https://github.com/MinaSaad1/n8n-invoice-pdf-to-sheets) | Drops an invoice in Drive, gets a spreadsheet row back | Drive watch |
+| 11 | [AI-Qualified Booking](https://github.com/MinaSaad1/n8n-ai-qualified-booking) | Gates your calendar behind ICP scoring. Three routes, three emails | Webhook |
+| 12 | [Social Mention Digest](https://github.com/MinaSaad1/n8n-social-mention-digest) | Daily brand mentions across web, Reddit, and news, negative first | Schedule |
+| 13 | [Customer Onboarding](https://github.com/MinaSaad1/n8n-customer-onboarding) | 30-day email sequence with timed check-ins and an NPS ask | Webhook |
 
-**Stack:** n8n · LangChain Tools Agent · Claude Sonnet 4.6 (OpenRouter) · Microsoft OAuth2 (Service Principal) · Power BI REST API · QuickChart
+Two shapes show up here, and the difference is architectural, not a difficulty rating.
+
+**Tool-using agents** (1 to 3) hand the model a toolbox and let it decide what to call. Chat trigger, LangChain Tools Agent, Postgres-backed memory, one sub-workflow per tool. Use these when the model owns the runtime decisions.
+
+**Automations** (4 to 13) keep control flow fixed and spend the model on one bounded step, or skip it entirely. Trigger in, action out. Use these when you already know the steps and just want them to happen.
+
+Pick by problem, not by perceived difficulty. Several of the automations are the ones people actually run every day.
+
+---
+
+## Tool-using agents
+
+### 1. Supabase / Postgres Data Analyst
+
+> Natural-language analytics over any Supabase or Postgres database. The agent introspects your schema, writes SQL, runs it under a row cap, and answers with a chart.
+
+**Stack:** Chat Trigger · LangChain Tools Agent · Claude Sonnet 4.6 (OpenRouter) · Postgres Chat Memory · QuickChart
+
+**Tools:** `list_schema` · `get_table_definition` · `run_sql` · `create_chart` · `search_schema_docs` · `export_to_sheets` · `think`
+
+**[→ Open repo](https://github.com/MinaSaad1/n8n-data-analyst-agent)** · [Architecture](https://github.com/MinaSaad1/n8n-data-analyst-agent/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-data-analyst-agent/blob/main/docs/SECURITY.md) · [Demo script](https://github.com/MinaSaad1/n8n-data-analyst-agent/blob/main/docs/DEMO_SCRIPT.md)
+
+Ships five workflows: the main agent plus capped-SQL, chart, and schema-docs sub-workflows, and a scheduled morning briefing. SQL setup and demo data included under `sql/`.
+
+![Supabase Data Analyst canvas](assets/supabase-data-analyst.png)
+
+---
+
+### 2. Power BI Data Analyst
+
+> The same pattern against a Power BI semantic model. The agent writes DAX, calls the REST `executeQueries` endpoint, and uses your existing measures instead of re-deriving them.
+
+**Stack:** Chat Trigger · LangChain Tools Agent · Claude Sonnet 4.6 (OpenRouter) · Postgres Chat Memory · Microsoft OAuth2 service principal · Power BI REST API · QuickChart
 
 **Tools:** `list_tables_and_measures` · `get_table_columns` · `run_dax` · `create_chart` · `refresh_dataset` · `think`
 
-**[→ Open repo](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent)** · [Architecture](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent/blob/main/docs/SECURITY.md) · [Azure AD Setup](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent/blob/main/docs/AZURE_AD_SETUP.md)
+**[→ Open repo](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent)** · [Architecture](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent/blob/main/docs/SECURITY.md) · [Azure AD setup](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent/blob/main/docs/AZURE_AD_SETUP.md)
 
-![Power BI canvas](assets/powerbi-data-analyst.png)
+Reading DAX out of a semantic model needs an Azure AD app registration. The setup doc walks the whole service-principal path.
 
----
-
-### 🔥 Marco's Lead Hunter (Firecrawl Web Crawler Agent)
-
-> **n8n April 2026 Community Challenge submission — Case 3 (Advanced ⭐⭐⭐).** Weekly scheduled agent that finds local businesses with thriving reviews but outdated websites, enriches each with 10+ signals, computes a composite lead score, generates personalized pitch email drafts, upserts into Postgres, and emails Marco a Monday-morning digest with 5 ready-to-send outreach cards.
-
-**Stack:** n8n Schedule Trigger · LangChain Tools Agent · Claude Sonnet 4.6 (OpenRouter) · Firecrawl v1 API (9 ops) · Postgres CRM (`marco_leads` / `marco_runs`) + Credit Ledger + 24h Scrape Cache · Gmail HTML digest
-
-**Tools:** `search_web` · `map_site` · `scrape_url` · `batch_scrape` · `extract_data` · `firecrawl_autopilot` · `browser_session` · `check_credits` · `think`
-
-**[→ Open folder](./n8n-firecrawl-web-crawler-agent)** · [Case 3 submission doc](./n8n-firecrawl-web-crawler-agent/docs/MARCO_CASE.md) · [Architecture](./n8n-firecrawl-web-crawler-agent/docs/ARCHITECTURE.md) · [Demo script](./n8n-firecrawl-web-crawler-agent/docs/DEMO_SCRIPT.md) · [Security](./n8n-firecrawl-web-crawler-agent/docs/SECURITY.md) · [Credit management](./n8n-firecrawl-web-crawler-agent/docs/CREDIT_MANAGEMENT.md)
-
-![Firecrawl canvas](assets/firecrawl-web-crawler.png)
-
-> Bonus: ships with generic chat + webhook variants that expose the same 9 Firecrawl tools for ad-hoc research use. Not part of the challenge submission — companion infrastructure demonstrating the sub-workflow substrate.
+![Power BI Data Analyst canvas](assets/powerbi-data-analyst.png)
 
 ---
 
-## n8n for Non-Techies playbook
+### 3. Firecrawl Lead Hunter
 
-Ten kits for operators who want automation without writing code. Each repo ships a single n8n workflow JSON, a plain-English README, an architecture write-up, and a security framework. Use one, learn the pattern, ship the next.
+> **n8n April 2026 Community Challenge submission, Case 3 (Advanced).** A weekly agent that finds local businesses with thriving reviews but outdated websites, enriches each with 10+ signals, computes a composite lead score, drafts a personalized pitch email, upserts to Postgres, and emails a Monday digest with ready-to-send outreach cards.
 
-### 1️⃣ Weekly KPI Briefing
+**Stack:** Schedule Trigger · LangChain Tools Agent · Claude Sonnet 4.6 (OpenRouter) · Firecrawl v1 API · Postgres CRM with credit ledger and 24h scrape cache · Gmail HTML digest
 
-> Stop pulling the same Monday morning numbers by hand. Scheduled n8n workflow runs your KPI queries against Postgres, formats the digest as HTML and plain text, and hands off to your delivery node of choice.
+**Tools:** `search_web` · `map_site` · `scrape_url` · `batch_scrape` · `crawl_site` · `extract_data` · `firecrawl_autopilot` · `browser_session` · `check_credits` · `think`
 
-**Stack:** n8n Schedule Trigger · Postgres · Set / Split / Aggregate / Code · delivery node of your choice (Slack, Gmail, Notion, Resend)
+**[→ Open repo](https://github.com/MinaSaad1/n8n-firecrawl-web-crawler-agent)** · [The case](https://github.com/MinaSaad1/n8n-firecrawl-web-crawler-agent/blob/main/docs/MARCO_CASE.md) · [Architecture](https://github.com/MinaSaad1/n8n-firecrawl-web-crawler-agent/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-firecrawl-web-crawler-agent/blob/main/docs/SECURITY.md) · [Credit management](https://github.com/MinaSaad1/n8n-firecrawl-web-crawler-agent/blob/main/docs/CREDIT_MANAGEMENT.md) · [Demo script](https://github.com/MinaSaad1/n8n-firecrawl-web-crawler-agent/blob/main/docs/DEMO_SCRIPT.md)
 
-**Components:** cron schedule · array of `{label, sql}` definitions · per-query execution · digest formatter
+Twelve workflows in total. The nine Firecrawl operations each live in their own sub-workflow, which is what makes the credit ledger and the scrape cache possible. Chat and webhook variants expose the same toolbox for ad-hoc research.
+
+![Firecrawl Lead Hunter canvas](assets/firecrawl-web-crawler.png)
+
+---
+
+## Automations
+
+### 4. Weekly KPI Briefing
+
+> Stop pulling the same Monday numbers by hand. Runs your KPI queries against Postgres, formats an HTML and plain-text digest, and fans out to Slack, email, and a Sheets log in parallel.
+
+**Stack:** Schedule Trigger (Mondays 06:00) · Postgres · Set / Split Out / Aggregate / Code · Slack · Gmail · Google Sheets
+
+**Flow:** cron fires → `Define KPI Queries` Set node holds an array of `{label, sql}` → one execution per KPI → Postgres `executeQuery` → aggregate → format → three delivery branches
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-weekly-kpi-briefing)** · [Architecture](https://github.com/MinaSaad1/n8n-weekly-kpi-briefing/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-weekly-kpi-briefing/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-weekly-kpi-briefing/blob/main/docs/SETUP.md)
 
-![Weekly KPI Briefing cover](https://raw.githubusercontent.com/MinaSaad1/n8n-weekly-kpi-briefing/main/screenshots/cover.png)
+No model in this one. Adding your metrics means editing one Set node, and deleting a delivery branch you do not want takes a single keystroke.
+
+![Weekly KPI Briefing canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-weekly-kpi-briefing/main/screenshots/canvas.png)
 
 ---
 
-### 2️⃣ Lead Enrichment
+### 5. Lead Enrichment
 
-> Webhook-triggered n8n workflow that takes a form submission, runs Claude qualification, tags hot/warm/cold, and writes to your CRM with a Slack ping. Under 60 seconds per lead.
+> A form submission arrives, Claude scores it against your criteria, and a tagged row lands in your sheet with a Slack ping. Under 60 seconds per lead.
 
-**Stack:** n8n Webhook · Claude Sonnet 4.6 (Anthropic / OpenRouter) · Google Sheets or Airtable · Slack
+**Stack:** Webhook · Claude Sonnet 4.6 (Anthropic) · Basic LLM Chain · Google Sheets · Slack
 
-**Components:** form webhook · field extraction · Claude qualification chain · CRM write · Slack notify
+**Flow:** form webhook → extract fields → qualification prompt → parse response → Sheets row + Slack alert → webhook response
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-lead-enrichment)** · [Architecture](https://github.com/MinaSaad1/n8n-lead-enrichment/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-lead-enrichment/blob/main/docs/SECURITY.md)
 
-![Lead Enrichment cover](https://raw.githubusercontent.com/MinaSaad1/n8n-lead-enrichment/main/screenshots/cover.png)
+![Lead Enrichment canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-lead-enrichment/main/screenshots/canvas.png)
 
 ---
 
-### 3️⃣ Email Triage Agent
+### 6. Email Triage Agent
 
-> Gmail-polling n8n workflow that classifies every incoming email with Claude, drafts replies for the right ones, and routes alerts to Slack. You review, you don't triage.
+> Polls Gmail for unread mail, classifies each one, and leaves a draft reply sitting in your drafts folder. Urgent items also hit Slack. You review, you do not triage.
 
-**Stack:** n8n Gmail Trigger · Claude Haiku 4.5 (OpenRouter) · LangChain chain · Slack
+**Stack:** Gmail Trigger (unread, inbox) · Claude Sonnet 4.6 (Anthropic) · Basic LLM Chain · Gmail draft · If · Slack
 
-**Components:** Gmail polling · single-call categorize plus draft · priority routing · optional label and mark-as-read
+**Flow:** poll unread → extract sender, subject, body → one model call returns category and draft → create Gmail draft → if urgent, Slack alert
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-email-triage)** · [Architecture](https://github.com/MinaSaad1/n8n-email-triage/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-email-triage/blob/main/docs/SECURITY.md)
 
-![Email Triage cover](https://raw.githubusercontent.com/MinaSaad1/n8n-email-triage/main/screenshots/cover.png)
+Categorizing and drafting happen in a single call, which is the difference between this costing cents a day and costing real money.
+
+![Email Triage canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-email-triage/main/screenshots/canvas.png)
 
 ---
 
-### 4️⃣ Content Repurposing
+### 7. Content Repurposing
 
-> Webhook-triggered n8n workflow that turns one long-form URL into a LinkedIn post, newsletter section, and tweet thread via Claude. Two-hour repurposing job becomes a ten-minute review.
+> POST a URL. Get back a LinkedIn post, a newsletter section, and a tweet thread in a Google Doc, with a Slack ping when it is ready. A two-hour job becomes a ten-minute review.
 
-**Stack:** n8n Webhook · Jina.ai Reader (free) · Claude Sonnet 4.6 · Google Docs · Slack
+**Stack:** Webhook · Jina.ai Reader (`r.jina.ai`, no key needed) · Claude Sonnet 4.6 (Anthropic) · Google Docs · Slack
 
-**Components:** URL ingestion · Jina reader extraction · single Claude call returning 3 formats · Docs append · Slack notify
+**Flow:** URL webhook → Jina extracts clean article text → one model call returns all three formats → create doc and insert content → Slack notify
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-content-repurposing)** · [Architecture](https://github.com/MinaSaad1/n8n-content-repurposing/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-content-repurposing/blob/main/docs/SECURITY.md)
 
-![Content Repurposing cover](https://raw.githubusercontent.com/MinaSaad1/n8n-content-repurposing/main/screenshots/cover.png)
+![Content Repurposing canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-content-repurposing/main/screenshots/canvas.png)
 
 ---
 
-### 5️⃣ Meeting Notes to Tasks
+### 8. Meeting Notes to Tasks
 
-> Webhook-triggered n8n workflow that takes a meeting transcript, extracts action items with owners and due dates via Claude, writes them to Notion, and drafts a follow-up email.
+> Send a transcript, get action items with owners and due dates in Notion, a summary page with the decisions log, and a Slack recap.
 
-**Stack:** n8n Webhook · Claude Sonnet 4.6 · Notion · Slack · Gmail draft
+**Stack:** Webhook · Claude Sonnet 4.6 (Anthropic) · Basic LLM Chain · Notion (summary page + one page per task) · Split Out · Slack
 
-**Components:** transcript ingestion · structured extraction (actions, decisions, open questions, summary) · Notion task creation · email draft · Slack recap
+**Flow:** transcript webhook → structured extraction of actions, decisions, open questions, summary → Notion summary page → split action items → one Notion task each → Slack recap
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-meeting-notes-to-tasks)** · [Architecture](https://github.com/MinaSaad1/n8n-meeting-notes-to-tasks/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-meeting-notes-to-tasks/blob/main/docs/SECURITY.md)
 
-![Meeting Notes to Tasks cover](https://raw.githubusercontent.com/MinaSaad1/n8n-meeting-notes-to-tasks/main/screenshots/cover.png)
+![Meeting Notes to Tasks canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-meeting-notes-to-tasks/main/screenshots/canvas.png)
 
 ---
 
-### 6️⃣ Review Monitoring
+### 9. Review Monitoring
 
-> Scheduled n8n workflow that polls for new reviews across multiple platforms, classifies sentiment with Claude, drafts responses for negatives, and pings Slack within the hour.
+> Every six hours, searches for new reviews and Reddit chatter about your brand, classifies sentiment, and pushes the negatives to Slack while there is still time to respond.
 
-**Stack:** n8n Schedule Trigger · SerpAPI (or Google CSE / Bing) · Reddit API · Claude Sonnet 4.6 · Slack · Airtable · Gmail (optional escalation)
+**Stack:** Schedule Trigger (every 6h) · SerpAPI (review search + Reddit search) · Claude Sonnet 4.6 (Anthropic) · Filter · Slack · Google Sheets
 
-**Components:** multi-source review search · sentiment classification · negative-first alerting · response drafting
+**Flow:** cron → two SerpAPI searches → merge → classify sentiment → filter to negatives → Slack alert → log everything to Sheets
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-review-monitoring)** · [Architecture](https://github.com/MinaSaad1/n8n-review-monitoring/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-review-monitoring/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-review-monitoring/blob/main/docs/SETUP.md)
 
-![Review Monitoring cover](https://raw.githubusercontent.com/MinaSaad1/n8n-review-monitoring/main/screenshots/cover.png)
+![Review Monitoring canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-review-monitoring/main/screenshots/canvas.png)
 
 ---
 
-### 7️⃣ Invoice PDF to Sheets
+### 10. Invoice PDF to Sheets
 
-> Drive-watched n8n workflow that extracts vendor, invoice number, date, line items, subtotal, tax, and total from any invoice PDF using Claude Vision, then writes a row to your accounting sheet within 60 seconds.
+> Drop an invoice PDF in a watched Drive folder. Vendor, invoice number, date, line items, subtotal, tax, and total land in your accounting sheet about a minute later, with duplicates caught before they are written.
 
-**Stack:** n8n Google Drive Trigger · Claude Vision · Google Sheets · Slack (optional)
+**Stack:** Google Drive Trigger · Claude Sonnet 4.6 vision via the Anthropic Messages API · Google Sheets · If
 
-**Components:** Drive folder watch · base64 PDF prep · vision extraction · duplicate check · Sheets append
+**Flow:** Drive watch → download → base64 → vision extraction → parse JSON → duplicate check against existing rows → append or log the duplicate
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-invoice-pdf-to-sheets)** · [Architecture](https://github.com/MinaSaad1/n8n-invoice-pdf-to-sheets/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-invoice-pdf-to-sheets/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-invoice-pdf-to-sheets/blob/main/docs/SETUP.md)
 
-![Invoice PDF to Sheets cover](https://raw.githubusercontent.com/MinaSaad1/n8n-invoice-pdf-to-sheets/main/screenshots/cover.png)
+This one calls the Anthropic API over HTTP Request rather than the native node, because the vision payload needs a document block the chain node does not expose.
+
+![Invoice PDF to Sheets canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-invoice-pdf-to-sheets/main/screenshots/canvas.png)
 
 ---
 
-### 8️⃣ AI-Qualified Booking
+### 11. AI-Qualified Booking
 
-> Webhook-triggered n8n workflow that gates Calendly behind Claude-powered ICP scoring. Only qualified prospects book your calendar. Borderline cases route to manual review. Not-a-fit gets a polite decline with alternatives.
+> Put Claude between your intake form and your calendar. Qualified prospects get the booking link, borderline ones route to you for a look, and the rest get a polite decline with alternatives.
 
-**Stack:** n8n Webhook · Claude Sonnet 4.6 · Calendly (gated) · Gmail · Google Sheets / Airtable · Slack
+**Stack:** Webhook · Claude Sonnet 4.6 (Anthropic) · Switch (three routes) · Gmail (three templates) · Google Sheets
 
-**Components:** intake form ingestion · ICP scoring against your criteria · routing into qualified / borderline / not-a-fit · email per path · CRM logging
+**Flow:** intake webhook → config node holds your ICP criteria → score → route by score → send calendar link, review notification, or decline → log every outcome to Sheets
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-ai-qualified-booking)** · [Architecture](https://github.com/MinaSaad1/n8n-ai-qualified-booking/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-ai-qualified-booking/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-ai-qualified-booking/blob/main/docs/SETUP.md)
 
-![AI-Qualified Booking cover](https://raw.githubusercontent.com/MinaSaad1/n8n-ai-qualified-booking/main/screenshots/cover.png)
+Calendly stays out of the workflow on purpose. The gate is that the booking link only goes out on the qualified branch, so any scheduler works.
+
+![AI-Qualified Booking canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-ai-qualified-booking/main/screenshots/canvas.png)
 
 ---
 
-### 9️⃣ Social Mention Digest
+### 12. Social Mention Digest
 
-> Daily n8n workflow that aggregates brand mentions across Google, Reddit, and X, classifies sentiment with Claude, and ships a Slack digest grouped by negative-first.
+> Every morning at 07:00, sweeps web, Reddit, and news for your brand, classifies each mention, and emails one digest with the negatives at the top.
 
-**Stack:** n8n Schedule Trigger · SerpAPI / Google CSE · Reddit API · Claude Sonnet 4.6 · Slack · Airtable · Gmail (optional)
+**Stack:** Schedule Trigger (daily 07:00) · SerpAPI (web, Reddit, news) · Claude Sonnet 4.6 (Anthropic) · Filter · Aggregate · Gmail
 
-**Components:** multi-source mention search · sentiment classification · digest builder (negative-first) · Slack delivery · log to Airtable
+**Flow:** cron → three SerpAPI searches → compile → classify each mention → filter to relevant → aggregate into one digest → email
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-social-mention-digest)** · [Architecture](https://github.com/MinaSaad1/n8n-social-mention-digest/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-social-mention-digest/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-social-mention-digest/blob/main/docs/SETUP.md)
 
-![Social Mention Digest cover](https://raw.githubusercontent.com/MinaSaad1/n8n-social-mention-digest/main/screenshots/cover.png)
+One email a day, not a notification per mention. That is the whole point.
+
+![Social Mention Digest canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-social-mention-digest/main/screenshots/canvas.png)
 
 ---
 
-### 🔟 Customer Onboarding Flow
+### 13. Customer Onboarding
 
-> Webhook-triggered n8n workflow that runs a 30-day customer onboarding sequence with NPS branching. Welcome on Day 0, check-in Day 3, friction survey Day 7, human touchpoint Day 14 if needed, NPS plus referral ask Day 30.
+> A new customer event fires the sequence: welcome on day 0, check-in day 3, friction survey day 7, a flag for human follow-up day 14, and an NPS plus referral ask on day 30.
 
-**Stack:** n8n Webhook (CRM or Stripe) · Claude Sonnet 4.6 · Gmail · Notion · Slack · IF / Wait nodes
+**Stack:** Webhook (CRM or Stripe) · Set · Wait × 4 · Gmail × 5
 
-**Components:** customer event ingestion · timed sequence · friction survey branching · NPS routing (promoter / detractor)
+**Flow:** customer webhook → extract customer data → respond immediately → five timed emails separated by Wait nodes
 
 **[→ Open repo](https://github.com/MinaSaad1/n8n-customer-onboarding)** · [Architecture](https://github.com/MinaSaad1/n8n-customer-onboarding/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-customer-onboarding/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-customer-onboarding/blob/main/docs/SETUP.md)
 
-![Customer Onboarding cover](https://raw.githubusercontent.com/MinaSaad1/n8n-customer-onboarding/main/screenshots/cover.png)
+No model here either. It is a Wait-node sequence, and it is in the catalog because the timing and the copy are the hard part, not the wiring. Swap the email bodies for your own and it is ready.
+
+![Customer Onboarding canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-customer-onboarding/main/screenshots/canvas.png)
 
 ---
 
+## Using a template
+
+1. Download the workflow JSON from the repo's `workflows/` folder
+2. In n8n, **Workflows → Import from File**
+3. Open each node with a credential warning and pick your own credential
+4. Fill in the placeholders. They are written in caps, like `YOUR_SLACK_CHANNEL` and `YOUR_GOOGLE_SHEET_ID`
+5. Read the sticky notes on the canvas. Every template documents itself there
+6. Run once manually before you activate the trigger
+
+Templates with sub-workflows (the three agents) need the sub-workflows imported first, then re-linked in the parent's tool nodes. Their architecture docs cover the order.
+
 ## Shared principles
 
-All templates in this catalog follow the same patterns. Rather than duplicate these across every template's docs, the canonical versions live here:
+These hold across the catalog, so they live here instead of being copy-pasted into thirteen repos:
 
-- [**Architecture Principles**](docs/architecture-principles.md) — The Tools Agent shape, why sub-workflows for `run_*` and `create_chart`, primitive-based chart interfaces, memory handling, `think` tool rationale
-- [**Security Framework**](docs/security-framework.md) — The layered defense model: auth → identity passthrough → data-source RLS → scoped roles → PII masking → query guards → audit/rate limit → output filter → cost caps → memory hygiene
-- [**Output Conventions**](docs/output-conventions.md) — Strict markdown output format (bold headline → chart → pipe-table → query → observations), number formatting rules
-- [**Testing Guide**](docs/testing-guide.md) — How to validate an imported template end-to-end, common failure modes, debugging via n8n's Executions panel
-- [**Contributing**](docs/contributing.md) — For new templates: expected file structure, required docs, naming conventions, submission checklist
+- [**Architecture Principles**](docs/architecture-principles.md): the Tools Agent shape, why `run_*` and `create_chart` are sub-workflows, primitive-based chart interfaces, memory handling, why the `think` tool earns its place
+- [**Security Framework**](docs/security-framework.md): the layered model: auth, identity passthrough, data-source RLS, scoped roles, PII masking, query guards, audit and rate limits, output filtering, cost caps, memory hygiene
+- [**Output Conventions**](docs/output-conventions.md): the strict markdown response format (bold headline, chart, pipe table, query, observations) and number formatting rules
+- [**Testing Guide**](docs/testing-guide.md): validating an imported template end to end, common failure modes, debugging through the Executions panel
+- [**Contributing**](docs/contributing.md): file structure, required docs, naming conventions, submission checklist
 
-## Why these templates?
+## What makes these different
 
-Most "AI agent + n8n" tutorials demo a single tool and call it done. These templates go further:
+Most "AI agent in n8n" tutorials wire up one tool and stop. These go further:
 
-- **Schema-aware** — the agent introspects what exists before writing queries. No hallucinated table/column names.
-- **Safe by default** — read-only access, row caps, explicit write authorization. Not production-secure out of the box (see the security framework), but the right starting point.
-- **Visual by default** — 80%+ of responses include a chart. Users see trends, not just numbers.
-- **Memory that works** — Postgres-backed conversation history keyed by sessionId.
-- **Documented everywhere** — every workflow has sticky-note docs on the canvas. Every repo has architecture + security docs.
+- **Schema-aware.** The agents introspect what exists before writing a query. No invented table or column names.
+- **Safe by default.** Read-only access, row caps, explicit write authorization. Not production-hardened out of the box, and the security framework is honest about the gap.
+- **Visual by default.** The analyst agents answer with a chart most of the time. People read trends faster than they read numbers.
+- **Memory that works.** Postgres-backed conversation history keyed by `sessionId`.
+- **Self-documenting.** Sticky notes on every canvas, architecture and security docs in every repo, a canvas render in every README.
+- **Actually wired.** Every template runs end to end on import. Where a template has no model in it, this README says so instead of dressing it up.
 
 ## Roadmap
 
-Ideas for future templates — open issues if you want any prioritized, or [submit your own](docs/contributing.md):
+Open an issue if you want one of these prioritized, or [submit your own](docs/contributing.md):
 
-- [ ] **Snowflake Data Analyst** — same pattern, Snowflake warehouse
-- [ ] **BigQuery Data Analyst** — GCP-native
-- [ ] **MongoDB / Document Store Analyst** — NoSQL variant with aggregation pipeline instead of SQL
-- [ ] **HubSpot / Salesforce CRM Analyst** — natural-language CRM queries
-- [ ] **Airtable Base Analyst** — for no-code teams
-- [ ] **Metabase Question Writer** — agent writes Metabase questions from NL prompts
-- [ ] **Shared evaluator/critic workflow** — validates agent responses against ground truth, for prompt-engineering iteration
+- [ ] **Snowflake Data Analyst**, same pattern, Snowflake warehouse
+- [ ] **BigQuery Data Analyst**, GCP-native
+- [ ] **MongoDB Analyst**, aggregation pipeline instead of SQL
+- [ ] **HubSpot / Salesforce Analyst**, natural-language CRM queries
+- [ ] **Airtable Base Analyst**, for no-code teams
+- [ ] **Metabase Question Writer**, the agent writes Metabase questions from prompts
+- [ ] **Evaluator workflow**, scores agent responses against ground truth for prompt iteration
 
 ## Author
 
-Built by [Mina Saad](https://github.com/MinaSaad1). PRs and issues welcome on any template repo or this catalog.
+Built by [Mina Saad](https://github.com/MinaSaad1). Issues and PRs welcome on any template repo or here.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Each individual template repo carries its own MIT license.
+MIT, see [LICENSE](LICENSE). Each template repo carries its own MIT license.

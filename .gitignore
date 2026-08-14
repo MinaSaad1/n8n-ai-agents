@@ -18,3 +18,8 @@ Thumbs.db
 scratch/
 tmp/
 *.local.md
+
+# Local working clones of the template repos.
+# This repo is the catalog: each template lives in its own repo and is linked,
+# not vendored. Cloning them alongside is a convenience, so keep them unindexed.
+n8n-*/
