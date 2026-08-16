@@ -291,3 +291,17 @@ Built by [Mina Saad](https://github.com/MinaSaad1). Issues and PRs welcome on an
 ## License
 
 MIT, see [LICENSE](LICENSE). Each template repo carries its own MIT license.
+
+---
+
+## Need one of these running in your business?
+
+Every template here is free, MIT, and meant to be forked. Getting one into
+production against your real data, your credentials and your edge cases is a
+different job, and it is the one I do.
+
+I work out what is actually costing a business, then build whatever fixes it: an
+AI agent, an automation, or a full application. Handed over so your team owns it. Repo yours from the
+first commit. n8n Ambassador for Cairo.
+
+[Book a call](https://cal.com/minasaad/60min) · [mina-saad.com](https://www.mina-saad.com)
