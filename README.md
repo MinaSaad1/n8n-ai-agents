@@ -1,8 +1,8 @@
 # n8n AI Agents
 
-Thirteen production-ready [n8n](https://n8n.io) templates. Every one ships the workflow JSON, a canvas render, an architecture write-up, and a security doc. They share the same conventions, so learning one teaches you the rest.
+Fourteen production-ready [n8n](https://n8n.io) templates. Every one ships the workflow JSON, a canvas render, an architecture write-up, and a security doc. They share the same conventions, so learning one teaches you the rest.
 
-![n8n](https://img.shields.io/badge/n8n-13_templates-EA4B71?logo=n8n) ![LangChain](https://img.shields.io/badge/LangChain-Tools_Agent-121212) ![Claude](https://img.shields.io/badge/Claude-Sonnet_4.6-D97757) ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![n8n](https://img.shields.io/badge/n8n-14_templates-EA4B71?logo=n8n) ![LangChain](https://img.shields.io/badge/LangChain-Tools_Agent-121212) ![Claude](https://img.shields.io/badge/Claude-Sonnet_4.6-D97757) ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 Import the JSON, connect your credentials, run it. Nothing here is a slide-deck demo. Each template is wired end to end, documented on the canvas itself, and every stack line below was read back off the workflow that actually ships.
 
@@ -25,12 +25,15 @@ Import the JSON, connect your credentials, run it. Nothing here is a slide-deck 
 | 11 | [AI-Qualified Booking](https://github.com/MinaSaad1/n8n-ai-qualified-booking) | Gates your calendar behind ICP scoring. Three routes, three emails | Webhook |
 | 12 | [Social Mention Digest](https://github.com/MinaSaad1/n8n-social-mention-digest) | Daily brand mentions across web, Reddit, and news, negative first | Schedule |
 | 13 | [Customer Onboarding](https://github.com/MinaSaad1/n8n-customer-onboarding) | 30-day email sequence with timed check-ins and an NPS ask | Webhook |
+| 14 | [Support Deflection Desk](https://github.com/MinaSaad1/n8n-support-deflection-desk) | Answers tickets it can cite, escalates the rest. A second model grades the first | Gmail poll / Webhook |
 
-Two shapes show up here, and the difference is architectural, not a difficulty rating.
+Three shapes show up here, and the difference is architectural, not a difficulty rating.
 
 **Tool-using agents** (1 to 3) hand the model a toolbox and let it decide what to call. Chat trigger, LangChain Tools Agent, Postgres-backed memory, one sub-workflow per tool. Use these when the model owns the runtime decisions.
 
 **Automations** (4 to 13) keep control flow fixed and spend the model on one bounded step, or skip it entirely. Trigger in, action out. Use these when you already know the steps and just want them to happen.
+
+**Agent pipelines** (14) put an agent inside fixed control flow and then refuse to trust it. The agent gets tools and freedom to research, but its output has to clear an explicit quality gate before it reaches anyone, and failing that gate routes to a human rather than to nothing. Use these when the model is doing real work but the output is going somewhere consequential.
 
 Pick by problem, not by perceived difficulty. Several of the automations are the ones people actually run every day.
 
@@ -237,6 +240,32 @@ One email a day, not a notification per mention. That is the whole point.
 No model here either. It is a Wait-node sequence, and it is in the catalog because the timing and the copy are the hard part, not the wiring. Swap the email bodies for your own and it is ready.
 
 ![Customer Onboarding canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-customer-onboarding/main/screenshots/canvas.png)
+
+---
+
+## Agent pipelines
+
+### 14. Support Deflection Desk
+
+> Answers the support tickets it can prove an answer for, and escalates the ones it cannot. A drafting agent writes a grounded reply out of your documentation, then a second model from a different vendor grades it before anything is sent.
+
+**Stack:** Gmail Trigger + Webhook · Claude Opus 5 drafting (OpenRouter) · GPT-5.6 Luna grading (OpenRouter) · Postgres pgvector RAG · OpenAI embeddings · Google Drive · Gmail `sendAndWait` approval
+
+**Segments:** all three on one canvas, one import, no sub-workflow re-linking
+
+| Segment | Trigger | Does |
+|---|---|---|
+| A | Manual / nightly 02:00 | Drive folder to pgvector, only re-embedding what changed |
+| B | Gmail poll / webhook | Ticket in, cited reply or actionable escalation out |
+| C | Mondays 07:00 | Deflection rate, escalation reasons, and the KB gaps behind them |
+
+**[→ Open repo](https://github.com/MinaSaad1/n8n-support-deflection-desk)** · [Architecture](https://github.com/MinaSaad1/n8n-support-deflection-desk/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-support-deflection-desk/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-support-deflection-desk/blob/main/docs/SETUP.md)
+
+Four things separate this from the usual support-bot demo. The **critic did not write the draft** — two vendors disagree in useful ways, where a model grading its own output mostly agrees with itself. The **gate is an AND of five conditions**, not one averaged score, so a fluent answer with zero citations fails. **Policy routing runs before the model spends anything**, so billing, refunds, security and legal never auto-answer regardless of confidence. And **PII is masked before the first model call** and restored only on the way out, so no direct identifier reaches a vendor and only the masked body is stored.
+
+It is deliberately conservative on a cold start: an empty knowledge base produces zero citations, zero citations fail the gate, and a failed gate reaches a human. It does not guess when it has nothing to cite.
+
+![Support Deflection Desk canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-support-deflection-desk/main/screenshots/canvas.png)
 
 ---
 
