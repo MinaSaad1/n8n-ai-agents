@@ -25,7 +25,7 @@ Import the JSON, connect your credentials, run it. Nothing here is a slide-deck 
 | 11 | [AI-Qualified Booking](https://github.com/MinaSaad1/n8n-ai-qualified-booking) | Gates your calendar behind ICP scoring. Three routes, three emails | Webhook |
 | 12 | [Social Mention Digest](https://github.com/MinaSaad1/n8n-social-mention-digest) | Daily brand mentions across web, Reddit, and news, negative first | Schedule |
 | 13 | [Customer Onboarding](https://github.com/MinaSaad1/n8n-customer-onboarding) | 30-day email sequence with timed check-ins and an NPS ask | Webhook |
-| 14 | [Support Deflection Desk](https://github.com/MinaSaad1/n8n-support-deflection-desk) | Answers tickets it can cite, escalates the rest. A second model grades the first | Gmail poll / Webhook |
+| 14 | [Support Reply Agent](https://github.com/MinaSaad1/n8n-support-reply-agent) | Answers tickets it can cite, escalates the rest. A second model grades the first | Gmail poll / Webhook |
 
 Three shapes show up here, and the difference is architectural, not a difficulty rating.
 
@@ -245,7 +245,7 @@ No model here either. It is a Wait-node sequence, and it is in the catalog becau
 
 ## Agent pipelines
 
-### 14. Support Deflection Desk
+### 14. Support Reply Agent
 
 > Answers the support tickets it can prove an answer for, and escalates the ones it cannot. A drafting agent writes a grounded reply out of your documentation, then a second model from a different vendor grades it before anything is sent.
 
@@ -257,15 +257,15 @@ No model here either. It is a Wait-node sequence, and it is in the catalog becau
 |---|---|---|
 | A | Manual / nightly 02:00 | Drive folder to pgvector, only re-embedding what changed |
 | B | Gmail poll / webhook | Ticket in, cited reply or actionable escalation out |
-| C | Mondays 07:00 | Deflection rate, escalation reasons, and the KB gaps behind them |
+| C | Mondays 07:00 | Auto-answer rate, escalation reasons, and the KB gaps behind them |
 
-**[→ Open repo](https://github.com/MinaSaad1/n8n-support-deflection-desk)** · [Architecture](https://github.com/MinaSaad1/n8n-support-deflection-desk/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-support-deflection-desk/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-support-deflection-desk/blob/main/docs/SETUP.md)
+**[→ Open repo](https://github.com/MinaSaad1/n8n-support-reply-agent)** · [Architecture](https://github.com/MinaSaad1/n8n-support-reply-agent/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/MinaSaad1/n8n-support-reply-agent/blob/main/docs/SECURITY.md) · [Setup](https://github.com/MinaSaad1/n8n-support-reply-agent/blob/main/docs/SETUP.md)
 
 Four things separate this from the usual support-bot demo. The **critic did not write the draft** — two vendors disagree in useful ways, where a model grading its own output mostly agrees with itself. The **gate is an AND of five conditions**, not one averaged score, so a fluent answer with zero citations fails. **Policy routing runs before the model spends anything**, so billing, refunds, security and legal never auto-answer regardless of confidence. And **PII is masked before the first model call** and restored only on the way out, so no direct identifier reaches a vendor and only the masked body is stored.
 
 It is deliberately conservative on a cold start: an empty knowledge base produces zero citations, zero citations fail the gate, and a failed gate reaches a human. It does not guess when it has nothing to cite.
 
-![Support Deflection Desk canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-support-deflection-desk/main/screenshots/canvas.png)
+![Support Reply Agent canvas](https://raw.githubusercontent.com/MinaSaad1/n8n-support-reply-agent/main/screenshots/canvas.png)
 
 ---
 
