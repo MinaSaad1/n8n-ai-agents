@@ -8,7 +8,7 @@ Add yours to this catalog if:
 - It's an **n8n AI agent** (Tools Agent pattern + LangChain)
 - It follows the architectural principles in [architecture-principles.md](architecture-principles.md)
 - It uses the output conventions in [output-conventions.md](output-conventions.md)
-- It has security docs covering the layers in [security-framework.md](security-framework.md): even if not all are implemented
+- It has security docs covering the layers in [security-framework.md](security-framework.md), even if not all are implemented yet
 
 If your template does something entirely different (batch workflow, no chat, single-purpose automation), better to host standalone.
 
