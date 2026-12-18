@@ -2,7 +2,7 @@
 
 Canvas renders for the three tool-using agents, referenced by the catalog README.
 
-The ten automations keep their renders in their own repos at `screenshots/canvas.png`, and the catalog links those over `raw.githubusercontent.com` rather than duplicating them here.
+The other fourteen templates keep their renders in their own repos at `screenshots/canvas.png`, and the catalog links those over `raw.githubusercontent.com` rather than duplicating them here.
 
 ## Files
 

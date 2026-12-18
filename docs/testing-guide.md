@@ -2,7 +2,7 @@
 
 How to validate an imported template works end-to-end, plus common failure modes.
 
-## Before you test — checklist
+## Before you test: checklist
 
 - [ ] All workflows (main + subs) imported
 - [ ] Credentials attached to every node that needs one (tool nodes in the main AND inside each sub-workflow)
@@ -11,7 +11,7 @@ How to validate an imported template works end-to-end, plus common failure modes
 - [ ] Main workflow activated
 - [ ] The chat-memory table exists in your database
 
-## Smoke test — 3 prompts
+## Smoke test: 3 prompts
 
 ### 1. Schema discovery
 
@@ -36,11 +36,11 @@ How to validate an imported template works end-to-end, plus common failure modes
 **Expect:** `get_table_definition` → `run_sql`/`run_dax` → `create_chart` → response with a QuickChart URL that renders a real chart when clicked.
 
 **If the chart image is garbled/error:**
-- Click the URL in a browser — QuickChart returns an error page if the spec is invalid
-- Check the `create_chart` sub-workflow's last execution — inspect `chart_config` or the assembled Chart.js object
+- Click the URL in a browser. QuickChart returns an error page if the spec is invalid
+- Check the `create_chart` sub-workflow's last execution and inspect `chart_config` or the assembled Chart.js object
 - If the agent sent malformed data shape, the Code node in the sub should throw a descriptive error
 
-## Observability — use the Executions tab
+## Observability: use the Executions tab
 
 n8n's Executions tab (top-right of the workflow editor) is your best debugging friend.
 
@@ -49,7 +49,7 @@ n8n's Executions tab (top-right of the workflow editor) is your best debugging f
 3. You see every tool call in sequence with inputs and outputs expanded.
 4. Red = errored node. Click it to see the error message and stack trace.
 
-**Tip for demos:** split-screen the canvas and the chat. Nodes flash green as they fire in real time — it's a great visual of "the agent is thinking" without any custom UI work.
+**Tip for demos:** split-screen the canvas and the chat. Nodes flash green as they fire in real time, which is a great visual of "the agent is thinking" without any custom UI work.
 
 ## Common failure modes
 
@@ -77,7 +77,7 @@ If the agent behaves inconsistently across turns or copies old broken patterns:
 DELETE FROM public.n8n_chat_histories WHERE session_id = '<from chat header>';
 ```
 
-**Never truncate** the whole table during development — other users/sessions don't deserve the nuke.
+**Never truncate** the whole table during development. Other users/sessions don't deserve the nuke.
 
 **During rapid tool schema iteration:** deactivate the memory node entirely. Stateless behavior, no cross-turn pattern anchoring. Re-enable when you're done.
 
@@ -85,18 +85,18 @@ DELETE FROM public.n8n_chat_histories WHERE session_id = '<from chat header>';
 
 | Symptom | Likely culprit |
 |---|---|
-| Agent writes bad SQL/DAX but the tool runs it | LLM — tighten prompt, give examples |
-| Agent writes correct query, tool returns error | Workflow / data source — check the execution |
-| Tool call succeeds but response formatting is wrong | LLM — tighten output rules in prompt |
-| Tool loops more than expected | LLM — bad tool descriptions causing confusion, or memory anchoring |
-| Tool returns wrong data | Workflow — query parameters, response parsing, or cap logic wrong |
+| Agent writes bad SQL/DAX but the tool runs it | LLM: tighten prompt, give examples |
+| Agent writes correct query, tool returns error | Workflow / data source: check the execution |
+| Tool call succeeds but response formatting is wrong | LLM: tighten output rules in prompt |
+| Tool loops more than expected | LLM: bad tool descriptions causing confusion, or memory anchoring |
+| Tool returns wrong data | Workflow: query parameters, response parsing, or cap logic wrong |
 
 ## Load testing
 
 Not covered by these templates out of the box. If you need to support >50 concurrent chats:
 - Switch memory to Redis-backed (`memoryRedisChat` node)
 - Multiply OpenRouter keys or switch to direct Anthropic (higher rate limits)
-- For Power BI specifically: 120 req/min per Service Principal is the bottleneck — round-robin across multiple SPs or cache `list_tables_and_measures` in Postgres
+- For Power BI specifically: 120 req/min per Service Principal is the bottleneck. Round-robin across multiple SPs or cache `list_tables_and_measures` in Postgres
 
 ## When demo-recording
 

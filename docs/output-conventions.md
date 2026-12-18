@@ -7,7 +7,7 @@ How every template formats the agent's response. Consistency across templates = 
 Every agent response follows this exact order:
 
 ```
-**<Bold headline — one sentence with the key numbers.>**
+**<Bold headline: one sentence with the key numbers.>**
 
 ![chart](<URL from create_chart>)
 
@@ -20,9 +20,9 @@ Every agent response follows this exact order:
 SELECT ... -- or ```DAX EVALUATE ...
 ```
 
-- **Observation 1** — non-obvious pattern
-- **Observation 2** — trend / anomaly / comparison
-- **Observation 3** — action-worthy insight
+- **Observation 1**: non-obvious pattern
+- **Observation 2**: trend / anomaly / comparison
+- **Observation 3**: action-worthy insight
 ```
 
 Separators are blank lines. No "Here is your analysis" preamble. No closing pleasantries.
@@ -40,7 +40,7 @@ Separators are blank lines. No "Here is your analysis" preamble. No closing plea
 
 - Only embedded if `create_chart` was called
 - Markdown image syntax: `![chart](URL)` on its own line
-- URL comes directly from the tool response — never fabricated
+- URL comes directly from the tool response, never fabricated
 
 **When to skip the chart:**
 - Answer is a single scalar ("How many customers? → 240")
@@ -61,17 +61,17 @@ Separators are blank lines. No "Here is your analysis" preamble. No closing plea
 ### 4. Query block
 
 - Fenced code block with the language tag (`sql`, `DAX`, `MongoDB aggregate`, etc.)
-- The exact final query the agent ran — not a simplified version
+- The exact final query the agent ran, not a simplified version
 - No inline comments unless the query has a non-obvious trick
 
 ### 5. Observations
 
 - 2-4 bullets
-- **Non-obvious only** — don't restate what the table shows
+- **Non-obvious only**: don't restate what the table shows
 - Good examples:
   - "June 2025 dip is a single anomaly, not a trend"
   - "Growth rate accelerated ~50% after Q3 2025"
-  - "One customer accounts for 18% of revenue — concentration risk"
+  - "One customer accounts for 18% of revenue, a concentration risk"
 - Bad examples:
   - "Revenue is $463,145" (already in headline)
   - "The data shows monthly revenue" (filler)
@@ -80,12 +80,12 @@ Separators are blank lines. No "Here is your analysis" preamble. No closing plea
 
 | Type | Format |
 |---|---|
-| **Money** | `$1,234` (thousands separator, no decimals) — or `$4.99` if < $10 |
+| **Money** | `$1,234` (thousands separator, no decimals): or `$4.99` if < $10 |
 | **Percent** | `12.3%` (one decimal, no space before %) |
 | **Date (month)** | `2025-04` |
 | **Date (day)** | `2025-04-15` |
 | **Large counts** | `1.2M` for ≥1M, `45K` for ≥1K, `234` otherwise |
-| **Null/missing** | `—` (em-dash) not `null` or empty |
+| **Null/missing** | `-` (a single hyphen), not `null` or empty |
 
 ## Table alignment cheat sheet
 
@@ -114,12 +114,12 @@ Separators are blank lines. No "Here is your analysis" preamble. No closing plea
 | Share of total (≤6 slices) | `doughnut` or `pie` |
 | Two numeric dimensions | `scatter` |
 | Multi-series with similar magnitudes | grouped/stacked `bar` |
-| Multi-series with very different magnitudes | **split into two charts** — don't use dual-axis (LLMs get it wrong) |
+| Multi-series with very different magnitudes | **split into two charts**: don't use dual-axis (LLMs get it wrong) |
 
 ## Explicitly NOT in the output
 
 - ❌ "Here's your analysis" / "Sure, let me help you with that"
-- ❌ "As an AI, I cannot..." (the agent *can* — refuse crisply if needed, no AI apologetics)
+- ❌ "As an AI, I cannot..." (the agent *can*; refuse crisply if needed, no AI apologetics)
 - ❌ Trailing summary after the observations ("In conclusion, sales are growing")
 - ❌ Emoji decoration (neutral if user adds them, but don't lead)
 - ❌ Tables wrapped in code blocks (breaks markdown rendering)
