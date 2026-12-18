@@ -8,7 +8,7 @@ Add yours to this catalog if:
 - It's an **n8n AI agent** (Tools Agent pattern + LangChain)
 - It follows the architectural principles in [architecture-principles.md](architecture-principles.md)
 - It uses the output conventions in [output-conventions.md](output-conventions.md)
-- It has security docs covering the layers in [security-framework.md](security-framework.md) — even if not all are implemented
+- It has security docs covering the layers in [security-framework.md](security-framework.md): even if not all are implemented
 
 If your template does something entirely different (batch workflow, no chat, single-purpose automation), better to host standalone.
 
@@ -34,7 +34,7 @@ your-template-name/
 
 ## Required files
 
-### `README.md` — must include
+### `README.md`: must include
 
 - Hero image (canvas screenshot at top)
 - One-paragraph "what it does"
@@ -44,14 +44,14 @@ your-template-name/
 - Troubleshooting table for common failure modes
 - Link to catalog's shared docs for cross-cutting concerns
 
-### `workflows/*.json` — must have
+### `workflows/*.json`: must have
 
-- **Credentials stripped** — no `credentials` blocks on nodes
-- **Server-side fields stripped** — no `id`, `versionId`, `active`, `meta`, `pinData`, `staticData`, `tags`, `createdAt`, `updatedAt`, `versionCounter`
+- **Credentials stripped**: no `credentials` blocks on nodes
+- **Server-side fields stripped**: no `id`, `versionId`, `active`, `meta`, `pinData`, `staticData`, `tags`, `createdAt`, `updatedAt`, `versionCounter`
 - **Sticky note README** on the main workflow canvas explaining setup
 - **Numeric prefix** on filenames so import order is obvious (`01-`, `02-`, ...)
 
-### `docs/ARCHITECTURE.md` — must cover
+### `docs/ARCHITECTURE.md`: must cover
 
 - Tool-by-tool walkthrough
 - Auth flow diagram if non-trivial
@@ -59,9 +59,9 @@ your-template-name/
 - Performance notes (typical latencies, rate limits)
 - What to reuse from the catalog's shared architecture principles
 
-### `docs/SECURITY.md` — must address
+### `docs/SECURITY.md`: must address
 
-- Each of the 10 layers from [security-framework.md](security-framework.md) — which ones are default-on, which need operator setup
+- Each of the 10 layers from [security-framework.md](security-framework.md): which ones are default-on, which need operator setup
 - Data-source-specific enforcement (RLS, row-level security, PostgREST, XMLA, etc.)
 - Secret rotation procedure
 
@@ -70,7 +70,7 @@ your-template-name/
 - Repo name: `n8n-<source>-<purpose>-agent` (e.g. `n8n-snowflake-data-analyst-agent`)
 - Main workflow name (in n8n): `<Source> <Purpose> Agent`
 - Sub-workflow names (in n8n): `[<Source> Sub] <Purpose>`
-- Tool names in agent (as registered via `workflowInputs.schema[].id`): lowercase snake_case verbs — `run_sql`, `create_chart`, `list_tables`, not `RunSql` or `runSql`
+- Tool names in agent (as registered via `workflowInputs.schema[].id`): lowercase snake_case verbs, like `run_sql`, `create_chart`, `list_tables`, not `RunSql` or `runSql`
 
 ## Pre-submission checklist
 
@@ -80,6 +80,7 @@ Before opening a PR against this catalog's README (to add your template card):
 - [ ] README has a hero image (actual screenshot, not placeholder)
 - [ ] All workflow JSON files import cleanly into a fresh n8n instance
 - [ ] Credentials stripped from all workflow JSON
+- [ ] `python scripts/validate_workflows.py <your-repo>` from this catalog passes (JSON parses, connections resolve, no secrets, no em or en dashes in docs)
 - [ ] System prompt follows the output conventions
 - [ ] Chart tool uses primitive interface (not full Chart.js JSON)
 - [ ] Row cap implemented in a sub-workflow, not just prompt
@@ -114,7 +115,7 @@ Before opening a PR against this catalog's README (to add your template card):
 ## Style
 
 - **Ship, don't explain.** The repo is the proof. Tight READMEs beat verbose ones.
-- **Strip branding.** Templates should work for any user — no hardcoded usernames, URLs, or specific datasets.
+- **Strip branding.** Templates should work for any user, with no hardcoded usernames, URLs, or specific datasets.
 - **Default to safe.** Read-only credentials by default. Writes are opt-in via explicit tool descriptions.
 - **Document failure modes.** Your troubleshooting table is the most-read section of your README.
 

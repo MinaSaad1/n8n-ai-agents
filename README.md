@@ -1,10 +1,54 @@
 # n8n AI Agents
 
-Seventeen production-ready [n8n](https://n8n.io) templates. Every one ships the workflow JSON, a canvas render, an architecture write-up, and a security doc. They share the same conventions, so learning one teaches you the rest.
+Seventeen [n8n](https://n8n.io) templates you can import and run. Every one ships the workflow JSON, a canvas render, an architecture write-up, and a security doc. They share the same conventions, so learning one teaches you the rest.
 
 ![n8n](https://img.shields.io/badge/n8n-17_templates-EA4B71?logo=n8n) ![LangChain](https://img.shields.io/badge/LangChain-Tools_Agent-121212) ![Claude](https://img.shields.io/badge/Claude-Sonnet_4.6-D97757) ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 Import the JSON, connect your credentials, run it. Nothing here is a slide-deck demo. Each template is wired end to end, documented on the canvas itself, and every stack line below was read back off the workflow that actually ships.
+
+---
+
+## Quick start (5 minutes)
+
+1. Pick a template below and open its repo. The workflow JSON lives in the repo's `workflows/` folder
+2. Download the JSON (open the file on GitHub, then **Download raw file**)
+3. In n8n, open **Workflows**, then **Import from File**, and pick the JSON
+4. Every node that needs a login shows a credential warning. Open it and select or create your own credential (table below)
+5. Replace the placeholders. They are written in caps, like `YOUR_SLACK_CHANNEL` and `YOUR_GOOGLE_SHEET_ID`
+6. Read the sticky notes on the canvas, then run it once manually before you activate the trigger
+
+Templates 1 to 3 ship several workflows. Import the sub-workflows first, then re-link them in the parent's tool nodes. Each repo's architecture doc gives the order.
+
+### What each template needs
+
+| # | Template | Trigger | Credentials to connect | Files |
+|---|---|---|---|---|
+| 1 | Supabase / Postgres Data Analyst | Chat, Schedule | OpenRouter, Postgres, Google Sheets OAuth2 | [workflows/](https://github.com/MinaSaad1/n8n-data-analyst-agent/tree/main/workflows) (5) |
+| 2 | Power BI Data Analyst | Chat | OpenRouter, Postgres (memory), Microsoft OAuth2 | [workflows/](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent/tree/main/workflows) (3) |
+| 3 | Firecrawl Lead Hunter | Schedule, Chat, Webhook | OpenRouter, Postgres, Firecrawl key as Header Auth, Gmail OAuth2 | [workflows/](https://github.com/MinaSaad1/n8n-firecrawl-web-crawler-agent/tree/main/workflows) (13) |
+| 4 | Weekly KPI Briefing | Schedule | Postgres, Slack, Gmail OAuth2, Google Sheets OAuth2 | [workflows/](https://github.com/MinaSaad1/n8n-weekly-kpi-briefing/tree/main/workflows) |
+| 5 | Lead Enrichment | Webhook | Anthropic, Google Sheets OAuth2, Slack | [workflows/](https://github.com/MinaSaad1/n8n-lead-enrichment/tree/main/workflows) |
+| 6 | Email Triage Agent | Gmail poll | Gmail OAuth2, Anthropic, Slack | [workflows/](https://github.com/MinaSaad1/n8n-email-triage/tree/main/workflows) |
+| 7 | Content Repurposing | Webhook | Anthropic, Google Docs OAuth2, Slack | [workflows/](https://github.com/MinaSaad1/n8n-content-repurposing/tree/main/workflows) |
+| 8 | Meeting Notes to Tasks | Webhook | Anthropic, Notion, Slack | [workflows/](https://github.com/MinaSaad1/n8n-meeting-notes-to-tasks/tree/main/workflows) |
+| 9 | Review Monitoring | Schedule | SerpAPI key as Query Auth, Anthropic, Slack, Google Sheets OAuth2 | [workflows/](https://github.com/MinaSaad1/n8n-review-monitoring/tree/main/workflows) |
+| 10 | Invoice PDF to Sheets | Drive watch | Google Drive OAuth2, Google Sheets OAuth2, Anthropic | [workflows/](https://github.com/MinaSaad1/n8n-invoice-pdf-to-sheets/tree/main/workflows) |
+| 11 | AI-Qualified Booking | Webhook | Anthropic, Gmail OAuth2, Google Sheets OAuth2 | [workflows/](https://github.com/MinaSaad1/n8n-ai-qualified-booking/tree/main/workflows) |
+| 12 | Social Mention Digest | Schedule | SerpAPI key as Query Auth, Anthropic, Gmail OAuth2 | [workflows/](https://github.com/MinaSaad1/n8n-social-mention-digest/tree/main/workflows) |
+| 13 | Customer Onboarding | Webhook | Gmail OAuth2 | [workflows/](https://github.com/MinaSaad1/n8n-customer-onboarding/tree/main/workflows) |
+| 14 | Support Reply Agent | Gmail poll, Webhook, Schedule | Gmail OAuth2, OpenRouter, OpenAI (embeddings), Postgres with pgvector, Google Drive OAuth2, Header Auth (webhook) | [workflows/](https://github.com/MinaSaad1/n8n-support-reply-agent/tree/main/workflows) |
+| 15 | KPI Anomaly Watchdog | Schedule, Webhook | Postgres, OpenRouter, GitHub, Slack, Gmail OAuth2, Header Auth (webhook) | [workflows/](https://github.com/MinaSaad1/n8n-kpi-anomaly-watchdog/tree/main/workflows) |
+| 16 | Invoice Three-Way Match | Gmail poll, Drive watch, Webhook, Schedule | Gmail OAuth2, Google Drive OAuth2, Google Sheets OAuth2, OpenRouter, Postgres, Slack, Header Auth (webhook) | [workflows/](https://github.com/MinaSaad1/n8n-invoice-three-way-match/tree/main/workflows) |
+| 17 | Inbound Lead Router | Webhook, Gmail poll, Schedule | Postgres, OpenRouter, HubSpot app token, Slack, Gmail OAuth2, enrichment provider key as Header Auth, Header Auth (webhook) | [workflows/](https://github.com/MinaSaad1/n8n-inbound-lead-router/tree/main/workflows) |
+
+### Credential notes
+
+- **Nothing is pre-attached.** The JSON carries no credential IDs from my instance, so every credential is yours to create on first import.
+- **Anthropic vs OpenRouter.** Templates 5 to 9, 11 and 12 use the native Anthropic chat model node and need an Anthropic API key. Template 10 calls the Anthropic Messages API over HTTP Request with the same Anthropic credential. Templates 1 to 3 and 14 to 17 route through OpenRouter, so one OpenRouter key covers every model they call. Templates 4 and 13 call no model at all.
+- **Keys in headers or query strings.** Firecrawl and paid enrichment keys go in an n8n **Header Auth** credential, SerpAPI in a **Query Auth** credential. Never paste a key into a URL field: it ends up in execution logs and canvas screenshots.
+- **Protect the entry points.** Templates 14 to 17 put Header Auth on their webhook triggers: set a long random value and send it from the caller. The webhooks in 3, 5, 7, 8, 11 and 13 ship open, and the chat triggers in 1 to 3 are public. Add authentication before you expose any of them. The [Security Framework](docs/security-framework.md) covers the options.
+- **Postgres.** Templates 1 to 3 and 14 to 17 ship a `sql/` folder. Run it before the first execution, because it creates the tables the workflows read and write. Give the agents a read-only role for anything they query.
+- **Power BI** needs an Azure AD app registration with a service principal. Follow [AZURE_AD_SETUP.md](https://github.com/MinaSaad1/n8n-powerbi-data-analyst-agent/blob/main/docs/AZURE_AD_SETUP.md).
 
 ---
 
@@ -347,20 +391,22 @@ And the rule that makes it safe to run unattended: **the model can move a lead a
 
 ---
 
-## Using a template
+## How the agents are built
 
-1. Download the workflow JSON from the repo's `workflows/` folder
-2. In n8n, **Workflows → Import from File**
-3. Open each node with a credential warning and pick your own credential
-4. Fill in the placeholders. They are written in caps, like `YOUR_SLACK_CHANNEL` and `YOUR_GOOGLE_SHEET_ID`
-5. Read the sticky notes on the canvas. Every template documents itself there
-6. Run once manually before you activate the trigger
+The same few decisions repeat across the catalog. Knowing them makes any template readable in a few minutes.
 
-Templates with sub-workflows (the three agents) need the sub-workflows imported first, then re-linked in the parent's tool nodes. Their architecture docs cover the order.
+- **One agent, many small tools.** The tool-using agents (1 to 3) run a LangChain Tools Agent on a Chat Trigger with Postgres chat memory. Every tool that touches data is its own sub-workflow, so it can be tested alone and capped in code.
+- **Limits live in code, not in the prompt.** Row caps, query guards, credit ledgers and spend budgets sit in Code and Postgres nodes. The prompt asks the model to behave; the workflow makes sure it does.
+- **Schema first.** The analyst agents call a schema tool before they write SQL or DAX, so they query tables and measures that exist.
+- **A `think` tool.** The agents are told to call it before complex queries and after errors. It does nothing except make the model write its plan down, which cuts bad tool calls.
+- **The model never has the last word.** In 14 to 16, a second model or deterministic checks review the model's output, and anything that fails goes to a human through Gmail `sendAndWait` or Slack instead of being dropped. In 17, a scoring table sets the grade and the model may move it one band at most.
+- **Self-documenting canvas.** Sticky notes on each canvas explain the flow, and every repo carries an architecture doc and a security doc.
+
+The reasoning behind each choice is in [Architecture Principles](docs/architecture-principles.md).
 
 ## Shared principles
 
-These hold across the catalog, so they live here instead of being copy-pasted into thirteen repos:
+These hold across the catalog, so they live here instead of being copy-pasted into seventeen repos:
 
 - [**Architecture Principles**](docs/architecture-principles.md): the Tools Agent shape, why `run_*` and `create_chart` are sub-workflows, primitive-based chart interfaces, memory handling, why the `think` tool earns its place
 - [**Security Framework**](docs/security-framework.md): the layered model: auth, identity passthrough, data-source RLS, scoped roles, PII masking, query guards, audit and rate limits, output filtering, cost caps, memory hygiene
@@ -393,7 +439,7 @@ Open an issue if you want one of these prioritized, or [submit your own](docs/co
 
 ## Author
 
-Built by [Mina Saad](https://github.com/MinaSaad1). Issues and PRs welcome on any template repo or here.
+Built by [Mina Saad](https://github.com/MinaSaad1), n8n Ambassador, Egypt (a volunteer community role). Issues and PRs welcome on any template repo or here.
 
 ## License
 
@@ -409,6 +455,6 @@ different job, and it is the one I do.
 
 I work out what is actually costing a business, then build whatever fixes it: an
 AI agent, an automation, or a full application. Handed over so your team owns it. Repo yours from the
-first commit. n8n Ambassador for Cairo.
+first commit.
 
 [Book a call](https://cal.com/minasaad/60min) · [mina-saad.com](https://www.mina-saad.com)
